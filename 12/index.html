@@ -22,6 +22,15 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 </style>
 </head>
 <body>
+<section id="gate" hidden>
+<style>.gt{min-height:100vh;background:#ffc93c;color:#20204a;color-scheme:light;padding-block:34px}.gt h1{font-size:clamp(34px,9vw,50px);font-weight:800}.gt p{margin-top:8px;font-size:18px}.gt label{margin:20px 0 6px;font-weight:700}.gt input,.gt select{width:100%;min-height:54px;font:inherit;font-size:19px;color:#20204a;background:#fff;border:2px solid #20204a;border-radius:14px;padding:8px 14px}.gt .main{background:#20204a;color:#fff;width:100%;margin-top:22px;min-height:54px}.gt .pin{letter-spacing:.5em;text-align:center;direction:ltr}.gt .err{color:#a3200a;font-weight:700;min-height:1.6em;margin-top:12px}.gt .fine{font-size:15px;margin-top:22px}.gt .skip{text-decoration:underline;font-weight:500}</style>
+<form class="gt" id="gf"><div class="wrap"><h1 id="gh" tabindex="-1">מי מתרגל היום?</h1><p id="gc"></p>
+<div id="g1"><label for="gk">קוד הכיתה</label><input id="gk" autocomplete="off" autocapitalize="off" dir="ltr" maxlength="12"></div>
+<div id="g2" hidden><label for="gn">השם שלך</label><select id="gn"></select><div id="g3" hidden><label for="gp" id="gl"></label><input class="pin" id="gp" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><div id="g4" hidden><label for="gq">אותה סיסמה שוב</label><input class="pin" id="gq" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div></div></div>
+<p class="err" id="ge" role="alert"></p><button class="main" id="gb">המשך</button><button type="button" class="skip" id="gs" hidden>להמשיך בלי כניסה</button>
+<p class="fine">המורה רואה מתי תרגלת, כמה זמן ואיך הצלחת. שכחת סיסמה? המורה יכול לאפס אותה.</p></div></form>
+</section>
+
 <section id="home">
 <style>
 .hero{background:#ffc93c;color:#20204a;overflow:hidden}
@@ -53,7 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-he
 <path d="M486 160Q523 174 560 160L562 180Q523 194 484 180Z" fill="#c93a22"/></g>
 </svg></header>
 <div class="wrap"><div class="go"><button class="main" id="start">מתחילים</button><button class="quiet" id="weak" hidden></button></div><div id="list"></div></div>
-<div class="wrap foot"><p>השאלות מבחינות שאלון 2371. התשובות נכתבו לפי דגמי התשובות של משרד החינוך. ההתקדמות נשמרת בטלפון הזה.</p><p id="foot2" hidden>בלחיצה על "בדקו לי" התשובה והשם נשלחים לבדיקה, והתוצאה מופיעה בדוח של המורה.</p><button id="reset">למחוק את ההתקדמות</button><span id="sure" hidden>בטוח? <button id="yes">כן, למחוק</button><button id="no">לא</button></span></div>
+<div class="wrap foot"><p>השאלות מבחינות שאלון 2371. התשובות נכתבו לפי דגמי התשובות של משרד החינוך. ההתקדמות נשמרת בטלפון הזה.</p><p id="me" hidden><b id="mn"></b> <button id="out">להחליף תלמיד</button></p><p id="foot2" hidden>המורה רואה מתי תרגלת, כמה זמן ואיך הצלחת. בלחיצה על "בדקו לי" התשובה נשלחת לבדיקה של בינה מלאכותית, והיא יכולה לטעות.</p><button id="reset">למחוק את ההתקדמות</button><span id="sure" hidden>בטוח? <button id="yes">כן, למחוק</button><button id="no">לא</button></span></div>
 </section>
 
 <section id="topic" hidden>
@@ -112,6 +121,7 @@ textarea{width:100%;min-height:96px;font:inherit;color:inherit;background:var(--
 {
 const $=i=>document.getElementById(i);
 // שכבת הנתונים: כל רשומה נושאת מזהה משתמש, כדי שאפשר יהיה להחליף לשרת בלי לגעת במסכים
+// בכל רשומה יש מזהה תלמיד
 const store={key:'tanach2371:v1',old:'tanach2371:petach:v1',get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},load(){return this.get(this.key)||this.get(this.old)},save(s){try{localStorage.setItem(this.key,JSON.stringify(s))}catch{}}};
 let S=store.load()||{user:'local',marks:{},drafts:{}},X,TS=[],deck=[],at=0,mode='',from='',tally={};
 // הבדיקה האוטומטית פועלת רק כשיש config.json עם כתובת שרת. בלי הקובץ האתר עובד כרגיל, בבדיקה עצמית
@@ -119,7 +129,7 @@ let API='',shot='',busy=0;
 const api=b=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(r=>r.json()).then(j=>{if(!j.ok)throw Error(j.error);return j.data});
 const files={},topic=id=>files[id]??=fetch('content/'+id+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete files[id];throw e});
 const save=()=>store.save(S),el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
-const view=n=>{for(const v of['home','topic','card','done'])$(v).hidden=v!==n;scrollTo(0,0)};
+const view=n=>{for(const v of['gate','home','topic','card','done'])$(v).hidden=v!==n;scrollTo(0,0)};
 const mark=id=>S.marks[id]?.r,isWeak=id=>'mx'.includes(mark(id)||'-'),ids=t=>t.stations.flatMap(s=>s.cards);
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 const weakBtn=(b,n,h)=>{b.hidden=!n;b.textContent='לחזק '+(n===1?'שאלה אחת':n+' שאלות');b.onclick=()=>go(h)};
@@ -169,11 +179,11 @@ async function check(){
  if(!a&&!shot){say('כתבו תשובה או צלמו אותה, ואז נבדוק.',1);return $('mine').focus()}
  if(!S.name){say('');$('who').hidden=false;return $('nm').focus()}
  const my=++busy;$('check').disabled=true;$('check').textContent='בודקים…';$('res').hidden=true;say('זה לוקח כמה שניות.');
- try{const r=await api({action:'grade',cardId:c.id,answer:a,image:shot||undefined,userId:S.uid,student:S.name});if(my!==busy)return;
+ try{const r=await api({action:'grade',cardId:c.id,answer:a,image:shot||undefined,userId:S.uid,student:S.name,token:S.tok});if(my!==busy)return;
   $('rh').textContent=r.mark==='y'?'תשובה מלאה':r.mark==='m'?'כמעט שם':'עוד לא';$('rg').textContent=r.good;$('rf').textContent=r.fix;
   $('rp').replaceChildren(...r.parts.filter(p=>!p.optional||p.got).map(p=>{const li=el('li','',p.got<1?'n':''),b=el('b','');b.append(el('i',p.got===1?'יש: ':p.got?'חלקי: ':'חסר: '),p.name);li.append(b,el('span',p.note));return li}));
   say(r.transcript?'כך קראנו את הצילום: '+r.transcript:'');$('res').hidden=false;$('show').click();document.querySelector(`.rate [data-r=${r.mark}]`).classList.add('sug');$('rh').focus({preventScroll:true});$('res').scrollIntoView({block:'start'});scrollBy(0,-70)
- }catch(e){if(my!==busy)return;say(/[א-ת]/.test(e.message)?e.message:'אין חיבור לבדיקה. אפשר לפתוח את התשובה ולבדוק לבד.',1)}
+ }catch(e){if(my!==busy)return;if(relog(e))return;say(/[א-ת]/.test(e.message)?e.message:'אין חיבור לבדיקה. אפשר לפתוח את התשובה ולבדוק לבד.',1)}
  $('check').disabled=false;$('check').textContent='לבדוק שוב'}
 $('check').onclick=check;$('cam').onclick=()=>$('file').click();$('pd').onclick=()=>setShot('');
 $('nmok').onclick=()=>{const n=$('nm').value.trim();if(!n)return $('nm').focus();S.name=n;save();$('who').hidden=true;check()};
@@ -187,15 +197,52 @@ function end(){
  view('done');$('fh').focus({preventScroll:true})}
 $('mine').oninput=()=>{S.drafts[deck[at].id]=$('mine').value;save()};
 $('show').onclick=()=>{$('ans').hidden=false;$('show').hidden=true;$('ans').scrollIntoView({block:'nearest'})};
-document.querySelectorAll('.rate button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;S.marks[deck[at].id]={user:S.user,r,t:Date.now()};tally[r]++;save();++at<deck.length?card():end()});
+document.querySelectorAll('.rate button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;S.marks[deck[at].id]={user:S.user,r,t:Date.now()};if(S.tok)(S.q??={})[deck[at].id]=1;tally[r]++;save();++at<deck.length?card():end()});
 $('back').onclick=$('fb').onclick=()=>go(from);$('tb').onclick=()=>go('');
 $('reset').onclick=()=>{$('sure').hidden=false;$('reset').hidden=true};
 $('no').onclick=()=>{$('sure').hidden=true;$('reset').hidden=false};
-$('yes').onclick=()=>{S={user:S.user,uid:S.uid,name:S.name,marks:{},drafts:{}};save();$('no').onclick();home()};
-const route=()=>{const h=location.hash.slice(1);!h?home():h.startsWith('t-')?showTopic(h.slice(2)):open(h)};
+$('yes').onclick=()=>{S={...S,marks:{},drafts:{},q:{}};save();$('no').onclick();home()};
+// כניסת תלמיד: השרת מחזיר אסימון, והטלפון שולח סימונים וזמן עבודה. בלי חיבור הכול נשמר כאן ונשלח בפעם הבאה
+let need=false,people=[],sending=0,seen=Date.now();
+const relog=e=>{if(!/להיכנס/.test(e.message))return false;S.tok='';save();need=true;gate(e.message);return true};
+async function sync(){
+ if(!S.tok||!API||sending||(!Object.keys(S.q||{}).length&&(S.sec||0)<20))return;
+ sending=1;const ids=Object.keys(S.q||{}),sec=S.sec||0,sent={},m={};for(const i of ids)if(S.marks[i]){sent[i]=S.marks[i].t;m[i]=[S.marks[i].r,S.marks[i].t]}
+ try{await api({action:'sync',token:S.tok,marks:m,sec});S.sec=Math.max(0,(S.sec||0)-sec);for(const i of ids)if(!S.marks[i]||S.marks[i].t===sent[i])delete S.q[i];save()}catch(e){relog(e)}
+ sending=0}
+for(const e of['pointerdown','keydown','scroll','touchstart'])addEventListener(e,()=>seen=Date.now(),{passive:true});
+let tick=0;setInterval(()=>{if(!S.tok)return;if(!document.hidden&&Date.now()-seen<90000){S.sec=(S.sec||0)+1;if(S.sec%10===0)save()}if(++tick%60===0)sync()},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();sync()}});
+const err=x=>$('ge').textContent=x;
+function gate(m){view('gate');err(m||'');const k=!!S.code&&people.length;$('g1').hidden=!!k;$('g2').hidden=!k;$('gk').value=S.code||'';$('gb').textContent=k?'כניסה':'המשך';$('gp').value=$('gq').value='';if(S.code&&!people.length)list()}
+async function list(){
+ const code=$('gk').value.trim().toLowerCase();if(!code)return err('כותבים את הקוד שקיבלתם מהמורה.');
+ $('gb').disabled=true;err('');$('gc').textContent='טוענים את הרשימה…';
+ try{const d=await api({action:'roster',code});S.code=code;save();people=d.students;if(!people.length)throw Error('ברשימה עוד אין תלמידים. פנו למורה.');$('gc').textContent=d.name;
+  $('gn').replaceChildren(new Option('בחירת שם',''),...people.map(p=>new Option(p.name,p.id)));$('g3').hidden=true;gate()}
+ catch(e){$('gc').textContent='';$('g1').hidden=false;const net=!/[א-ת]/.test(e.message);err(net?'אין חיבור כרגע. אפשר לנסות שוב.':e.message);$('gs').hidden=!net;if(!net){S.code='';save()}}
+ $('gb').disabled=false}
+$('gn').onchange=()=>{const p=people.find(x=>x.id===$('gn').value);err('');$('g3').hidden=!p;if(!p)return;$('g4').hidden=!p.isNew;$('gl').textContent=p.isNew?'בוחרים סיסמה: 4 ספרות שתזכרו':'הסיסמה שלך';$('gp').value=$('gq').value='';$('gp').focus()};
+$('gf').onsubmit=async v=>{v.preventDefault();if($('g2').hidden)return list();
+ const p=people.find(x=>x.id===$('gn').value),pin=$('gp').value;if(!p)return err('בוחרים את השם שלך מהרשימה.');
+ if(!/^\d{4}$/.test(pin))return err('הסיסמה היא 4 ספרות.');if(p.isNew&&pin!==$('gq').value)return err('שתי הסיסמאות לא זהות.');
+ $('gb').disabled=true;$('gb').textContent='נכנסים…';
+ try{const d=await api({action:'login',code:S.code,id:p.id,pin,create:p.isNew});
+  if(S.user!=='local'&&S.user!==d.id)S={code:S.code,uid:S.uid,marks:{},drafts:{}};
+  S.tok=d.token;S.user=d.id;S.name=d.name;S.q??={};
+  for(const i in S.marks){S.marks[i].user=d.id;if(!d.marks[i]||d.marks[i][1]<S.marks[i].t)S.q[i]=1}
+  for(const i in d.marks)if(!S.marks[i]||S.marks[i].t<d.marks[i][1])S.marks[i]={user:d.id,r:d.marks[i][0],t:d.marks[i][1]};
+  save();people=[];who();route();sync()}
+ catch(e){const x=/[א-ת]/.test(e.message)?e.message:'אין חיבור כרגע. אפשר לנסות שוב.';if(/אופסה/.test(x)){people=[];await list()}err(x);$('gs').hidden=/[א-ת]/.test(e.message)}
+ $('gb').disabled=false;$('gb').textContent='כניסה'};
+$('gs').onclick=()=>{need=false;route()};
+const who=()=>{$('me').hidden=!S.tok;$('mn').textContent=S.name||''};
+$('out').onclick=async()=>{$('out').disabled=true;S.sec=Math.max(S.sec||0,20);await sync();if(Object.keys(S.q||{}).length){$('out').disabled=false;$('out').textContent='אין חיבור, נסו שוב';return}S={user:'local',uid:S.uid,code:S.code,need:1,marks:{},drafts:{}};save();$('out').disabled=false;$('out').textContent='להחליף תלמיד';need=true;who();gate()};
+const route=()=>{const k=location.hash.match(/^#k=([\w]+)/);if(k){if(S.code!==k[1].toLowerCase()){S.code=k[1].toLowerCase();people=[];save()}history.replaceState(null,'',location.pathname)}
+ if(k&&!S.tok&&API)need=true;if(need&&!S.tok)return gate();const h=location.hash.slice(1);!h?home():h.startsWith('t-')?showTopic(h.slice(2)):open(h)};
 if(!S.uid)S.uid='u'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36)).join('');
-fetch('config.json').then(r=>r.ok?r.json():null).then(c=>{if(!c?.api)return;API=c.api;$('ai').hidden=false;$('show').className='quiet';$('foot2').hidden=false}).catch(()=>{});
-fetch('content/index.json').then(r=>r.json()).then(d=>{X=d;TS=d.parts.flatMap(p=>p.topics);route();addEventListener('hashchange',route)}).catch(()=>{$('list').textContent='השאלות לא נטענו. כדאי לרענן את הדף.'});
+const conf=fetch('config.json').then(r=>r.ok?r.json():null).then(c=>{if(!c?.api)return;API=c.api;$('ai').hidden=false;$('show').className='quiet';$('foot2').hidden=false;need=!!S.need&&!S.tok}).catch(()=>{});
+fetch('content/index.json').then(r=>r.json()).then(async d=>{X=d;TS=d.parts.flatMap(p=>p.topics);await conf;who();route();if(API&&S.tok)sync();else if(API&&!need)api({action:'info'}).then(i=>{if(i.login){S.need=1;save();need=true;route()}}).catch(()=>{});addEventListener('hashchange',route)}).catch(()=>{$('list').textContent='השאלות לא נטענו. כדאי לרענן את הדף.'});
 }
 </script>
 </body>
